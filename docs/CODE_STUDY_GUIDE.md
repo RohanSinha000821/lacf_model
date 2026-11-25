@@ -791,3 +791,34 @@ round-trip before training completion. No target data reader/evaluator, retry,
 overwrite or resume is added. See the two model READMEs for paper conflicts,
 assumed dimensions/loss weights, precision and fairness disclosures. The tests
 in `tests/sota/test_frozen_detectors.py` are synthetic offline CPU checks only.
+
+
+## Two/four-expert4s cached evaluation
+
+`scripts/lacf_moe/evaluate_experts_4s.py` reuses the strict matched4s verifier,
+scorer and exporter with restored process-local model/recipe/family bindings.
+Successful producers and hash-bound completions gate fixed checkpoints. Only
+current-fold source-dev features load into RAM; fresh full-source scores must
+match saved vectors bit-exactly before cached targets stream through the same
+batch132 BF16 head. No encoder executes. Separate family names and output
+folders preserve historical results. Focused synthetic CPU tests are in
+`tests/lacf_moe/test_expert_counts_4s_evaluation.py`; each queued real-source
+parity gate is separate from those synthetic checks.
+
+The new `sota/wavlm_wa_frozen_base.py` freezes official Base and exposes sparse
+WA/classifier state; `scripts/wavlm_frozen_base/` separates source-dev caching,
+fresh training, resource scheduling and native evaluation. Its later
+`evaluate_scores_only.py` preserves F1 and omits target feature retention for
+F2--F4; source verification and scoring remain unchanged. See the component
+[README](../scripts/wavlm_frozen_base/README.md) and
+[evaluation continuation](../scripts/wavlm_frozen_base/SCORES_ONLY.md).
+
+`experiments/lacf_layer_average/model.py` replaces the MoE with13global weights
+while retaining the original relation backend; its isolated4s/10s runners reuse
+existing source fitting and verification. See
+[layer-average flow](../scripts/experiments/lacf_layer_average/README.md) and
+[10s flow](../scripts/experiments/lacf_layer_average/TEN_SECOND.md).
+`lacf_moe/expert_counts.py` adds the two-expert model; the separate
+[10s trainer](../scripts/lacf_moe/TWO_EXPERTS_10S.md) retains the original
+three-view cache and source-only selection. Existing shared runtime files stay
+unchanged; none of these entry points runs merely by importing or synchronizing.

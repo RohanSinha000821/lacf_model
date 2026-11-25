@@ -73,3 +73,61 @@ detection BCE, batch132, AdamW0.0003/weight decay0.0001, constant LR,
 maximum30/patience5. These are each method's original head settings; they are
 not identical optimization recipes. Both use the same frozen features and
 actual BF16 final scores with sensitive calculations in FP32.
+
+
+Full-recording frozen WavLM evaluation (owner authorized21November):
+`scripts/feature_cache/evaluate_wavlm_full.py`. The owner explicitly chose
+complete recordings for testing. Training/checkpoint selection/calibration
+remain based on the centered4s source cache; no recalibration is performed.
+This duration difference is disclosed in every evaluation configuration.
+Fresh full cached source-score parity and a source-only encoder/cache parity
+and full-length stress check precede target access. Native batch1, no waveform
+padding, truncation, skipping or precision fallback;16workers/prefetch2/pinned
+loading and CPU2. Full-recording13x768FP32 WavLM target features, canonical
+metadata and hashes are retained under
+`outputs/frozen_features/wavlm_base_plus_full/targets/<domain>/<split>/`.
+They are distinct from the4s and10s feature banks; no CLAP encoder runs.
+`iter_target_cache` verifies hashes, canonical labels/counts and complete
+physical intervals for later reuse. Results/scores/calibration/95%conditional
+bootstrap CIs are under `outputs/wavlm_wa_frozen_base_plus/4s/evaluations/`.
+No resume/overwrite or automatic retry. Existing historical outputs preserved.
+
+
+Matched centered4s WavLM/MoE evaluation (owner decision21November):
+`scripts/feature_cache/evaluate_4s.py` waits for verified completion of all four
+MoE source fits, verifies all eight selected models and full source scores,
+then checks both frozen encoders against2048 cached source-dev examples before
+any target access. Saves one common centered4s dual-encoder target cache under
+`outputs/frozen_features/4s_targets/` and separate results under each family's
+`4s/evaluations_center4s/<fold>/1234/`. Native head batches96/132 retained;
+encoderbatch16/workers16/prefetch2/pinnedmemory/CPU2. Original full-recording
+WavLM results remain separate. Target features cannot replace full/10s banks.
+Stored95%conditional bootstrap intervals use1000resamples/seed2026. No target
+choice changes training, calibration, architecture or hyperparameters.
+
+
+Two/four-expert4s source training (owner request21November):
+`python -m scripts.lacf_moe.train_experts_4s` reuses the existing verified4s
+fitter without changing active source files. Eight fresh F1--F4/seed1234 fits,
+ordered by fold then two/four experts, share each loaded fold's six source
+partitions. Two experts split R0--R5/R6--R12 (865897parameters); four reuse
+the existing R0--R3/R4--R6/R7--R9/R10--R12 model (1068779parameters).
+Batch132/BCE/domain-class sampling and all optimization/precision settings
+remain unchanged. Each fit includes discarded GPU/source reload checks and
+selected full-source verification. Outputs `outputs/lacf_moe/4s/two_experts/`
+and `four_experts/`; progress at `4s/expert_counts_launch/`. The21November request authorized training only; the23November request
+authorizes cached evaluation below.
+
+
+Two/four-expert4s evaluation (owner request23November):
+`python -m scripts.lacf_moe.evaluate_experts_4s` scores eight completed seed1234
+checkpoints sequentially using existing `outputs/frozen_features/4s_targets/`
+features. No encoder execution or extraction. Successful producers, strict
+checkpoint/source/calibration identity and fresh full-source parity gate target
+access. Original canonical/crop/revision/payload checks remain mandatory.
+BF16 scores/headbatch132/shared raw-z1/5/10 metrics and1000conditional bootstrap
+resamples remain unchanged. Results append under each
+`outputs/lacf_moe/4s/{two_experts,four_experts}/evaluations_center4s/<fold>/1234/`;
+progress/logs at `4s/expert_counts_evaluation_launch/`. CPU2/workers0/1GiB
+allocatorcap/2GiB minimumfree/current-fold source-dev only/RAMreserve12GiB.
+Existing outputs refused; no retry/resume/overwrite or interference with jobs.

@@ -2313,3 +2313,46 @@ fits remain pending. Current16train/4devworkers/prefetch2/pinned/persistent
 loading/CPUthreads2 are preparation defaults, not measured optimum. Do not
 infer shared-GPU readiness from a successful CPU test or the NSF paper's4060
 claim. No active runtime sources were edited by this addition.
+
+
+## Two/four-expert four-second cached evaluation authorized (23 November 2026)
+
+Owner requests evaluation of both completed expert-count variants on F1–F4,
+seed1234, using saved features. Reuse the shared centered up-to4s WavLM Base+/
+CLAP target bank from the completed three-expert comparison. Raw full-audio
+cache and full-recording WavLM-only features are distinct; no encoder executes.
+Successful producers, runtime/artifact hashes, canonical source membership,
+strict checkpoint/model/recipe identity, exact frozen calibration and fresh
+full-source bit-exact scores gate each target. Stream existing target shards
+with canonical IDs/labels/crops, revisions and payload hashes verified.
+
+Keep actual BF16 logits/sensitive FP32, headbatch132, selected checkpoints and
+source thresholds; EER/AUROC/raw and separate transductive z-score1/5/10%
+APCER/BPCER/ACER,1000conditional bootstraps/seed2026. Single trainingseed;
+intervals do not measure seed variability. Expert groups/capacities also differ.
+One sequential F1two/F1four through F4two/F4four queue, CPU2/featureworkers0,
+1GiB allocatorcap after2GiB free; current-fold source-dev only, additional
+allocation plus12GiB hostreserve. Preserve SAM/other jobs and guarded sources.
+Stop on failure; no automatic retry/resume/overwrite, external sets, fitting,
+target-guided changes, other seeds or publication. Results append under each
+`outputs/lacf_moe/4s/{two_experts,four_experts}/evaluations_center4s/<fold>/1234/`;
+launch records at `outputs/lacf_moe/4s/expert_counts_evaluation_launch/`.
+
+
+## SAM-AASIST F4 owner-selected training stop (25 November 2026)
+
+The owner ends F4 seed1234 during epoch14 and requests evaluation of the existing
+source-selected best checkpoint, epoch13 (macro source-dev EER4.33994518%).
+Preserve best/last/config/history and the incomplete epoch14 recovery snapshot.
+This is an owner-requested compute stop after13 completed epochs; patience was
+0/5, so do not describe it as patience exhaustion or100 completed epochs. The
+original planned recipe remains in config; append the actual stopping reason
+to finalization provenance. No further fitting, checkpoint reselection or resume.
+
+A fresh full selected-checkpoint source-dev reload must match saved score vectors
+bit-exactly before canonical source export and calibration completion. Then use
+the existing native P1 evaluator for ASV2019 LA eval, first64600 samples/repeat
+short/batch1/FP32, original TF32 settings,8workers/prefetch4/CPU2 and no allocator
+cap. Retain EER/AUROC, raw and separately labelled transductive z-score errors at
+source1/5/10% APCER and1000 conditional bootstraps(seed2026). Stop on failure;
+no automatic retry, overwrite, other models/folds/seeds, tuning or publication.

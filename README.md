@@ -1050,3 +1050,19 @@ Each train recording has one fixed random up-to4s crop; dev uses its center.
 No multi-view aliases, target access or automatic head training. Existing10s
 caches/results remain intact. Frozen WavLM-WA(Base+) has1551trainables; the
 main3expertLACF-MoE retains967338. See `scripts/feature_cache/README.md`.
+
+
+Completed two/four-expert4s heads can be evaluated with saved centered4s
+features via `python -m scripts.lacf_moe.evaluate_experts_4s` after explicit
+authorization. See [cache commands and output paths](scripts/feature_cache/README.md).
+This fixed-checkpoint queue executes no encoders and preserves existing results.
+
+Additional frozen comparisons have separate entry points and output families:
+[frozen WavLM Base](scripts/wavlm_frozen_base/README.md) with
+[native evaluation](scripts/wavlm_frozen_base/EVALUATION.md) and the later
+[scores-only continuation](scripts/wavlm_frozen_base/SCORES_ONLY.md);
+[LACF layer averaging](scripts/experiments/lacf_layer_average/README.md) at4s
+and [10s](scripts/experiments/lacf_layer_average/TEN_SECOND.md); and
+[two-expert10s MoE](scripts/lacf_moe/TWO_EXPERTS_10S.md). Keep Base/Base+,
+full-recording/centered4s/10s results separate. Commands still require explicit
+experiment authorization; synchronization launches no work.

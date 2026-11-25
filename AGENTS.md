@@ -1,5 +1,455 @@
 # Project working instructions
 
+
+## NSF-PINN frozen F2 parallel training authorized (25 November 2026)
+
+Owner requests F2 alongside existing jobs. Freshseed1234 onASV2019/ASV5/
+SpeechFake source train/dev only, CFADtarget untouched. SameF1 production
+NSFrecipe: entirelyfrozen officialBase+/FP32/eval,1379714detectorparams,
+native4s/randomtrain/centerdev/zero-pad16k/no normalization,batch32/SAMrho.05/
+AdamW3e-4/wd1e-4/perupdatecosine/max100/patience7/CE+threephysics0.1terms/
+twoepochwarmup/domain-onlynaturalclasses. No featurecache saving; reuse detached
+batch features inRAM forboth SAMpasses. No targeteval/newfolds/seeds/recipechanges.
+
+Reuse unchanged scripts/nsf_pinn/train.py andsota/frozen_training.py. F2 local
+launchwrapper atoutputs/nsf_pinn_frozen_v1/f2/launch/run.py, outputs../f2/1234/,
+tmuxnsf-pinn-f2. CPU-only resourcewaiter first; keep6GiBtensorcap plus2GiB
+operationalmargin, plusunusedBaseworker9.7GiB/Baseeval14.7GiB/otherNSF7GiB
+peakreservations and12GiBRAM. Preserve F1NSF950831/BaseF4900212/Baseeval905216/
+controller818844 andallguardedruntimebytes. No process resized or stopped.
+Current9.8GiBfree cannotcover~15GiB required including reservations; queued
+start when resourcespermit, not immediate GPUallocation. CPUchecks notGPUproof.
+
+Afterrelease actualF2 batch32SAM finiteupdate andfirst/tail source reload must
+pass beforediscardingprobe/RNG/sampler andfresh finalfit. Finalselectedcheckpoint
+requires ALLsource scorebitexactreload/canonicalCSV/exactcalibration andofficial
+weight/sourceidentity gates. Guardfail/parity/OOM/nonfinite stopswithout retry/
+resume/overwrite/precisionfallback/cache/download/Gitpublication. Keep FP32
+paper-informed frozenadaptation disclosure; not originalsix-blockfine-tuning.
+
+
+
+## LACF layer-average 10s sequential native evaluation authorized (25 November 2026)
+
+Owner explicitly requests evaluating completed10s layer-average fits foldbyfold:
+F1->F2->F3->F4, seed1234. New isolatedexperiments/lacf_layer_average/evaluate_10s.py;
+keep same selectedcheckpoints/661492model/BF16final-sensitiveFP32/batch132/
+original3+5concepts/sourcecalibration. No retraining or recipe changes.
+
+Verify successfulfourfold trainingproducer/runtimeguards, checkpoint/config/
+cache/prototype/canonicalsourceexports/exactcalibration andfresh ALLsourcedev
+scoresbitexact beforeeach target. Reuse existing sharedverified centeredcommon
+up-to10s dualencoder target features (F1 originalTF2bank; F2--F4 mainMoEbank)
+through established feature-producer/crop/revision/canonical/payloadhash readers.
+No encoder execution or new featurecaches. Raw/separate unlabeled z1/5/10,
+APCER/BPCER/ACER/EER/AUROC/1000conditionalbootstrapseed2026. Prior target
+exposure disclosed; no targetguidedchanges. Finishverifiedfold before advancing.
+
+Outputs outputs/experiments/lacf_layer_average/10s/evaluations/<fold>/1234/;
+logs/status/guards/exit siblinglaunch/, tmuxlacf-layer-average-10s-eval.
+CPU2/0audio workers/pinnedcachedbuffers/nonblocking/1GiBtensorcap/2GiBfree+
+unusedBaseworker9.7GiB/Baseeval14.7GiB/NSF7GiBpeakreservations; additional
+source-devfeatures+12GiB RAMreserve. Retainonlycurrent fold sourcedevpartitions.
+Preserve activeBaseF4/evaluation/NSFF1 andall historical4s/10s artifacts and
+runtimebytes. Failedhash/parity/producer/resource/OOM stopswithout retry/
+resume/overwrite/cropping/precisionfallback/download/Gitpublication. SourceCPU
+checks do not implyGPU sourceparitypassed; realfreshgate mandatory inqueue.
+
+
+
+## NSF-PINN frozen F1 training authorized without caches (25 November 2026)
+
+Owner explicitly requests starting prepared NSF-PINN F1 withNO featurecache
+retention. Fresh seed1234, pinned officialWavLMBase+ entirelyfrozen/eval/FP32,
+1,379,714trainable detectorparams. Preserve prepared native4s randomtrain/
+centerdev/right-zero-pad/16k/no-waveform-normalization; batch32/SAMrho.05+
+AdamW3e-4/wd1e-4/perupdatecosine/max100/patience7/CE+threephysics terms,
+original0.1weights/twoepochwarmup. No augmentation/precision/sampling changes.
+F1 sources ASV2019/ASV5/CFAD only; SpeechFake/externaltargets unopened.
+
+Reuse unchanged scripts/nsf_pinn/train.py andsota/frozen_training.py. Local
+resource/preflight instrumentation only at outputs/nsf_pinn_frozen_v1/f1/launch/.
+No diskfeatures/caches/arrays; one detached frozenforward/batch reused inRAM for
+both genuineSAM detectorpasses. Save detector checkpoints/logs/source scores/
+calibration/proofs normally. No targeteval, feature extractionbank, downloads,
+newfolds/seeds/resume/retry/overwrite orGitpublication.
+
+Preserve activeBaseF4 andscores-onlyBaseeval. CPU-only gate requires8GiBfree
+plus all unusedrunning/pendingBaseworker9.7GiBpeaks andBaseeval14.7GiBpeak,
+12GiBRAM; then6GiBtensorcap/CPU2/16trainworkers/4devworkers/prefetch2/pinned.
+Fixed-input fullbatch32 actualsource finiteSAMupdate andfirst/tail source
+reload must pass beforediscardingprobe/RNG/sampler andfresh final fit. Profile
+actualGPUpreflight memory; stop onOOM/parity/finite/hashfailure, nofallback.
+Final completion requiresselectedcheckpoint ALLsource scoresbitexact reload,
+canonicalCSV/export/exactcalibration andpinnedweight/source identity checks.
+CPUchecks are not realGPUproof. Paper-informed frozenadaptation disclosed;
+this isnot the paper'ssix-block-finetuned recipe. tmuxnsf-pinn-f1; outputs
+outputs/nsf_pinn_frozen_v1/f1/1234/, logs/status/guards/exit siblinglaunch/.
+
+
+
+## Frozen Base F2--F4 target cache retention disabled (25 November 2026)
+
+Owner explicitly requests not saving frozenBase evaluation caches fromfold2.
+ApplytoF2/F3/F4 target features only; preserve runningF1 pass/cache, source-dev
+caches/checkpoints/scores/calibration andallmetrics/CIs. No target arrays/cache
+metadata forlaterfolds; stream unchanged fullrecordingscores directly toCSV.
+
+Currentguarded evaluator has no dynamicretention switch. New isolated
+scripts/wavlm_frozen_base/evaluate_scores_only.py waits onCPU forverifiedF1
+completion/checkpoint/sourceproof/score/metric/cachemarker hashes, then sends
+SIGINT ONLYtooriginalevalPID884721 beforeanyF2target attempt. This necessary
+ownerrequested fold-boundary handoff isauthorized; do notinterrupt F1 orany
+training/SAMjob. Originaloldqueue's expectedexit130/-2/verifiedfalse isrecorded
+as ownerhandoff andmustnotbe mistaken forF1failure. Anyfailed/incompleteF1,
+reusedPID,existinglater-fold targetattempt orunexpectedexit blockscontinuation.
+No artificialfailure sentinels, sourceguard edits orfrozenresult rewrites.
+
+NewCPUwaiter tmuxwavlm-base-frozen-no-cache; logs/status/guard/handoff/exit in
+outputs/wavlm_wa_frozen_base/evaluations/launch_scores_only/. NativeF2--F4
+results stayexisting evaluations/<fold>/1234/. F1 staysoldlaunch/cache.
+Same fullnativeunpaddedbatch1/pinnedBase/BF16/FP32pool/sourcecalibration/
+8workers/prefetch2/pinned/nonblocking/CPU2/14GiBcap/16GiBfree+workerreservations
+andalloriginaltraining/source/direct-cache parity gates. Metadata explicitly
+states no targetfeatures retained andomits featurecache hashes. Keep raw/z1/5/10/
+EER/AUROC/1000conditionalbootstrap2026. No newtraining/precision/cropping/
+retry/resume/overwrite/deletion/download/Gitpublication. PreserveSAMF3 andBaseF4.
+
+
+
+## SAM-AASIST F3 native evaluation authorized (24 November 2026)
+
+Owner explicitly requests starting completed SAM-AASIST F3 seed1234 evaluation.
+Selectedepoch10/checkpointf7fa95de..., finalepoch15/source macroEER1.7761449%.
+Trainingproducer exit0/verifiedcomplete; original config/checkpoint/source CSVs/
+canonical membership/exact sourcecalibration verified CPU beforelaunch.18focused
+CUDAhidden CPU evaluation tests passed2.68s. FreshGPU batchone first/middle/last
+sourceparity remainsmandatory inside unchanged scripts/sam_aasist/evaluate.py
+beforeANY ASV5eval targetaccess; no fullsource encoderrescore required because
+completed trainingalready reloaded/scored allsource dev.
+
+Reuse original FP32/first64600 after16kHz/repeatshort/batch1/matmulTF32false/
+cudnnTF32true/deterministic/nobenchmark/8workers/prefetch4/pinned/CPU2 recipe.
+Local launcher under outputs/sam_aasist/f3/evaluation/run.py caps tensors2GiB
+and waits4GiBfreeGPU plusunused Baseworker/evaluator peaks andpendingworkers;
+8GiBRAMminimum. Preserve BaseF4training andsequentialBaseevaluation/scheduler;
+nojobstop/resize orruntimebytechanges. tmuxsam-aasist-f3-eval. Results append
+existing outputs/sam_aasist/f3/1234/, logs/status/guards/exit sibling evaluation/.
+
+Report raw/separate unlabeled z1/5/10 APCER/BPCER/ACER,EER/AUROC and1000
+conditionalclassstratifiedbootstrap2026. Preserve allhistorical/sourceartifacts,
+calibration andselectedcheckpoint. StoponOOM/parity/hash/failure withoutretry/
+resume/overwrite/crop/skip/precisionfallback. No newtraining, otherfolds/models,
+externaldata/downloads orGitpublication. Source CPUchecks are not GPUparityproof.
+
+
+
+## Frozen WavLM Base F1--F4 evaluation queue authorized (24 November 2026)
+
+Owner requests queuing frozenBase evaluations and starting them onebyone as
+GPUpermits. Sequential nativeP1F1--F4seed1234 only. New isolated
+scripts/wavlm_frozen_base/evaluate.py; preserve all oldruntimebytes, runningSAMF3
+and BaseF3/F4training/scheduler. Wait for eachproducer-registered source
+completion and resourceheadroom. CPUwaiter does not allocateCUDA whilewaiting.
+Require16GiBfreeGPU plus unusedpeak reserves for running Baseworkers and
+allpendingworkers;14GiBtensorcap/20GiBRAM+pendingreserves/CPU2/8audioworkers/
+prefetch2/pinned/nonblocking. No existingjobstop/resize or scheduler edits.
+
+PinnedofficialBase efa81aae..., sparse13WA+linearhead1551params. Fullnative
+unpaddedbatch1raw16kaudio, no waveformnormalization; BF16encoder/classifier/
+score,FP32maskpool/mix. Preserve selected source checkpoints and fullaudio
+sourcecalibration. BeforeANYtarget verify completion/checkpoint/config/code/
+weights/canonicalsourcefeatures/exports/exactcalibration, fresh allsourcescores
+bitexact, and direct/cache first/tail eachcurrent source pluslongestcurrent
+source features/scores/repeatbitexact. Boundedsourcevalidation is not proof
+thatalltargetlengths fit. Stoponfailure/OOM withoutcrop/skip/precisionfallback.
+
+Save Base-specific13x768FP32fulltargetfeatures under outputs/frozen_features/
+wavlm_base_full_targets/<domain>/<split>/; noBase+cache reuse. Results at
+outputs/wavlm_wa_frozen_base/evaluations/<fold>/1234/, launch/status/logs/guards
+siblinglaunch/, tmuxwavlm-base-frozen-eval. Sharedraw/separatez1/5/10/APCER/
+BPCER/ACER/EER/AUROC/1000conditionalbootstrap2026. Keep calibration unchanged.
+No targetguidedchanges/newseeds/externalsets/retry/resume/overwrite/download/
+Gitpublication. No other model/foldtraining authorized by this evaluation.
+
+
+
+## LACF learned layer-average 10s all-fold training authorized (23 November 2026)
+
+Owner requests running the same layer-average LACF on10second cached features.
+Use existing complete Step2 frozenBase+/CLAP bank, original3+5prototypes,
+13global softmax layerweights replacing ONLY MoE,661492params, unchanged
+adapter/35-Dhead/BCEonly/BF16final-sensitiveFP32. Fresh full F1--F4 seed1234,
+batch132/domain-class/AdamW3e-4/wd1e-4/constant/max30/patience5/source macro EER.
+Trainviewscenter+two fixedrandom logicalviews perrecording; centered dev;
+shortaudio can share physicalviews.4svs10s also changes view coverage, disclose.
+
+New scripts/experiments/lacf_layer_average/train_10s.py reuses guarded source
+fitter with restored process-local model/recipe/FeatureBatches bindings. Main,
+MoE,4sexperiment andSOTA runtime bytes remain intact. New outputs at
+outputs/experiments/lacf_layer_average/10s/<fold>/1234/, launches siblinglaunch/,
+tmuxlacf-layer-average-10s. Sequential source-only queue, no target evaluation
+or encoderexecution/extraction. Reuse current sourcepartitions, drop excluded
+ones before allocating; payload27/60/40/61GiB plusmetadata, additionalpayload+
+12GiB RAMreserve/2GiBfreeGPU/1GiBtensorcap/CPU2/0audioworkers/pinned/nonblocking.
+Preserve activeSAMF3 andfrozenBase sourcecache/training; neitherstopnorresize.
+
+Verify cacheconfig/acceleratedexecution/manifest/revisions/canonical labels/
+payloadhashes, originalprototypes and runtimeguards. Perfold discardedactual
+sourceupdates/fullserializedscores beforefreshinitialization; selectedfullsource
+bitexactreload/export/calibration beforecompletion. CPUchecks are not GPUproof.
+Stop onfailure without retry/resume/overwrite, target access, newseeds, downloads
+orGitpublication. Prior targetexposure remains disclosed; no targets selectchange.
+
+
+
+## Frozen WavLM Base all-fold training queued after LACF (23 November 2026)
+
+Owner requests frozen WavLM Base onF1--F4, parallel asresourcespermit, then
+explicitly instructs waiting for layer-average LACF to complete ifGPUlimited.
+This queues source-only training, not immediate CUDAwork. Wait for successful
+layer-average train/eval queue exit and verified all4 evaluation completions;
+failed/disappeared producer stops this queue. Preserve SAMF3/SSLlastF3/all guards.
+Then wait16GiBfreeGPU/20GiBRAM for new source-only Base GPU validation and
+full-recording source-dev caching,14GiBallocatorcap. This may additionally wait
+for SSL evaluation to release memory. No existing job stopped or resized.
+
+Pinned microsoft/wavlm-base revisionefa81aae7ff777e464159e0f877d54eac5b84f81,
+frozen encoder/eval/no forced frontendgrad; only13layerweights+768to2 head train,
+1551params. Original FT waveformpolicy retained: fresh random physical up-to4s
+crop eachvisit,16kHz,zero-pad64000/mask; full native unpaddedbatch1dev.
+Batch96/accum1/domain-onlyreplacement/naturalclassratios/CE[9,1]/AdamheadLR.005/
+gamma.95/max100/patience5/seed1234/16trainworkers/prefetch2/pinned/nonblocking/
+CPU2/BF16logits/FP32poolmixloss. No Base+ feature reuse or fixedtraincropbank.
+
+New src/sota/wavlm_wa_frozen_base.py and scripts/wavlm_frozen_base/ remain
+separate from main/SOTA existing runtime files. Pool each of13layers inFP32
+before mixing, permitting full source-dev cache reuse; mathematicallyequivalent
+but floatingreductionorder differs from original weightedframes-thenpool;
+no historical bitexact claim. Frozen encoder eval disables dropout/layerdrop.
+Sourceprobe two actualbatch96 updates +direct/features/sparseheadreload +full
+129.75s source repeat; discard probeweights before fresh final initialization.
+Measure trainingpeak then scheduleall4 fresh folds with that per-worker tensor
+cap/extra GPUreservation andRAMreserve. New cacheoutputs/frozen_features/
+wavlm_base_full_source_dev/; training outputs/wavlm_wa_frozen_base/<fold>/1234/,
+launch atfamily/launch/,tmuxwavlm-base-frozen-queue. Actual GPUwork remains gated.
+
+All sourcefeatures hash/canonical/weights verified; eachselected sparse head
+reload must reproduce allcached fullsource scores bitexact,export/calibrate
+beforecompletion. Sparsestate checkpoint explicitly bound to pinned encoder,
+sourcecache andcode. No targetread/extraction/evaluation, recipefallback,
+automaticretry/resume/overwrite/download/Gitpublication. Failure stops newlaunches;
+alreadyrunning authorized otherfolds/jobs are preserved. Future target policy
+isfull recordings; new Base-specific target features will be needed.
+
+
+
+## LACF learned layer-average all-fold queue authorized (23 November 2026)
+
+Owner requests the prepared isolated layer-average control be trained and its
+all-fold evaluations queued using existing cached features. Replace ONLY the
+MoE with13global learned softmax layer weights; original adapter/CLAP/3+5concepts/
+35-Drelationhead/BCEonly/BF16scores-sensitiveFP32 remain.661492trainables.
+Use existing4s source bank, seed1234, batch132/domain-class/AdamW3e-4/wd1e-4/
+constant/max30/patience5 and source-macro-EER selection. All new files remain in
+experiments/lacf_layer_average source/scripts/tests/outputs; mainruntime intact.
+
+Owner further asks full-recording testing IF cached. Existing full target bank
+is WavLM-only, whereas shared dual-encoder bank is centered4s. Reported this
+limitation; no mismatched WavLMfull/CLAPcrop combination, extraction or window
+aggregation. Use the matching centered4s target bank already authorized for
+this model; keep existing full-WavLM reports separate.
+
+Run one sequential worker: trainF1--F4, then evaluateF1--F4 after all four
+source completions verify. Reuse tested fitter/matched exporter through restored
+process-local bindings. Require fresh discarded GPU updates/full source reload,
+fresh final initialization, selected full-source bitexact reload/export/calibration,
+then evaluation checkpoint/source/calibration/producer/cache hash checks and
+fresh full-source score parity before each target. Raw and separate transductive
+z1/5/10, EER/AUROC/1000conditionalbootstrapseed2026. No targets select changes.
+
+2CPUthreads/0audio workers/pinnedbuffer/nonblocking/1GiBtensorcap, require2GiBfree
+GPU and estimated added source features+12GiB availableRAM. Retain only current
+fold source partitions; preserve SAMF3 and SSLlastF3 evaluation/all guards.
+Launch at outputs/experiments/lacf_layer_average/4s/launch/, tmuxlacf-layer-average.
+No overwrite/retry/resume, new seeds/10s fits, encoder execution/downloads or
+Gitpublication. Failure stops and preserves artifacts. Prior target exposure
+and reduced fusion capacity remain disclosed. CPUchecks alone are not GPU proof.
+
+
+## SSL-last F3 parallel evaluation restart authorized (23 November 2026)
+
+Owner explicitly requests starting SSL-last F3 evaluation in parallel. This
+revokes the 18November owner stop for this one fixed checkpoint only. Reuse
+unchanged scripts/ssl_gating/evaluate_last_f3.py with process-local LAUNCH
+relocated to outputs/ssl_gating_last/f3/evaluation_restart/. Keep oldevaluation/
+records untouched; no target scores/metrics had been produced. Selected epoch7,
+seed1234/source macroEER6.1029566%, checkpointa08fb21d... unchanged. Verify
+successful source-training producer, all source/config/checkpoint/calibration
+hashes and canonical source exports; fresh first/tail and full129.75s source
+GPU parity mandatory before ASV5 eval. No scientific gate/config bypass.
+
+Full unpadded batch1 recordings/BF16-sensitiveFP32,4workers/prefetch2/pinned,
+CPU2/deterministic/CUBLAS:4096:8/max_split_size_mb:128; wait11GiBfree beforeCUDA,
+actual10GiBfreegate/8GiBallocatorcap. Preserve SAMF3 andcached2/4expert evaluation;
+no process stopped/resized. Actual freeGPU~17GiBatpreparation. Reuse fully
+source-reload-verified exports, not complete source encoder recomputation.
+Raw/separate z1/5/10/EER/AUROC/1000conditionalbootstrap2026. Results inexisting
+outputs/ssl_gating_last/f3/1234/; new launch/progress under evaluation_restart/,
+tmux ssl-last-f3-eval. No other fold/model/external data, training/retry/resume/
+overwrite/precisionfallback/download/Gitpublication. Stop and preserve onfailure.
+
+
+## Four-second two/four-expert MoE training authorized (21 November 2026)
+
+Owner requestsLACF-MoE4s with2and4experts also. Train8freshsourcefits,
+F1--F4seed1234, original4ssourcebank/BF16actualscores/FP32sensitive/BCEonly/
+batch132/domain-classsampling/AdamW3e-4/wd1e-4/constant/max30/patience5/
+3bona-fide+5spoofconcepts/35relations. Bothencodersfrozen/notexecuted.
+2expertgroupsR0--R5/R6--R12,865897params;4reusesexistingFourExpertDetector,
+R0--R3/R4--R6/R7--R9/R10--R12,1068779params. Sameoriginalbackend/fresh
+initialization,isolatedfusionRNG. Groupboundaries/capacityalsodiffer;disclose.
+
+New src/audio_deepfake_detection/lacf_moe/expert_counts.py implements2expert
+only; scripts/lacf_moe/train_experts_4s.py reusestested4sfitterbyprocess-local
+bindings(restored),nevereditingguardedtrainer/modelbytes. Oneadditionalworker
+sequencesF1two/F1four->F2two/F2four->F3two/F3four->F4two/F4four,sharingcurrent
+foldsourcebank/droppingexcludedpartitionsandretainingcommononesbeforeloading.
+CPU2/workers0/pinned/nonblocking/1GiBtensorcap/>=2GiBfree; allocationestimate+
+12GiBRAMreservebeforeeachfold,waitwithoutloadingifinsufficient. Freshdiscarded
+GPUupdates/fullsource-serializedparitypreflightbeforeeachfit; selectedfullsource
+bitexactreload/export/calibrationbeforecompletion/nextcase. No bypass.
+
+Outputs outputs/lacf_moe/4s/two_experts/<fold>/1234/ andfour_experts/<fold>/1234/.
+Launch/progress/status/guards at4s/expert_counts_launch/,tmuxlacf-moe-experts-4s.
+Preservecurrent3expertfits,matched4seval/fullWAeval/SAMF3andallguardedsources.
+ThisrequestauthorizesTRAININGonly: noadded2/4targetevaluation/extraction,
+newseeds/othercounts/architecturetuning,automaticretry/resume/overwrite,
+downloads orGitpublication. Previouslyauthorized3expert/WAevaluationscontinue.
+
+
+## Matched centered4s WavLM/MoE testing authorized (21 November 2026)
+
+Owner explicitly chooses centered4s forBOTHmodels andmatchingnewWavLMtestresults.
+Thisresolvesprecedingtestpolicyquestion. KeepongoingfullWavLMevaluation/results
+unchanged/separate. New scripts/feature_cache/evaluate_4s.py queues8fixedseed1234
+cases:bothfrozenWAand3expertMoE F1--F4, preserving4ssource-selectedcheckpoints/
+calibration. Sharedtargetbank outputs/frozen_features/4s_targets/ saves13x768
+WavLM+512rawCLAPFP32,onecenteredcommon4sinterval/shortaudiointact,original
+pinnedBase+/CLAP/3+5prototypes/BF16encoders/FP32normpooling;notfullaudiofeatures.
+
+CPUonlywaitforALL4MoEproducerexit0/verifiedcomplete beforeCUDAorloadingbank.
+Failonproducerfailure/disappearance. Then>=4GiBGPUfree/25GiBRAMavailable,
+3GiBPyTorchallocatorcap/CPU2, batch16encoders/16workers/prefetch2/pinnedmemory.
+All8selectedheads reproducefullcachedsourcedevscoresbitexact; verifyhashes/
+canonicalmembership/unchangedcalibration/configs. BeforeANYtarget,actualencoder
+first512dev/domain=2048records bothrawfeatureparity/repeatbitexact mandatory.
+StrictJSONserializationnormalizationonlyfortuple/listconfigrepresentation;
+allscientificvaluesstrict. Verifyarchitecturebeforefreezinginferenceparams.
+
+Oneatomic512recordtargetcache perheldoutpartition sharedbybothmodelscorers;
+headbatchesremainWA96/MoE132,actualBF16logits. Savecanonicalcenterintervals/
+labels/counts/revisions/payloadhashes;semantic/hashverifiedreuse. Eachfamily
+outputs4s/evaluations_center4s/<fold>/1234/,withcheckpoint-boundsource/target
+scores/manifests/calibration/metrics/CIs/completion. Sharedraw/separatez1/5/10,
+EER/AUROC/1000conditionalbootstrapseed2026. Discloseprior targetexposure and
+nativeoptimizer/loss/samplingdifferences; noarchitecture-onlycausalclaim.
+PreserveSAMF3/ongoingfullWA/allguards. No retries/resume/overwrite/newdesigns/
+seeds/externaldata/automaticpublication;stopandpreserveonanynewfailure.
+
+
+## Four-second LACF-MoE source training authorized (21 November 2026)
+
+Owner asks totrainLACF-MoE4s withsameinput/testingcomparison asfrozenBase+
+and asksaboutdifferentbatchsizes. Startprepared4sfreshfullF1--F4seed1234
+sourcefits only: sameonefixedrandom4strain/center4sdevfeaturebank/backbones/
+BF16extraction andactualscores. Original3experts/967338params/3+5concepts/
+35relations/BCEonly/batch132/AdamW3e-4/wd1e-4/constant/max30/patience5/
+domain-classsampling remainunchanged. These differfrombaseline'sbatch96/
+weightedCE/domain-onlysampling; disclose,notidenticaloptimizationclaim.
+Frozenencodersneverexecute; cachedWavLMandCLAPbothremaininputs.
+
+Useunchanged scripts/feature_cache/train_heads_4s.py --model lacf_moe.
+Outputs outputs/lacf_moe/4s/<fold>/1234/; launch siblinglaunch/. RunF1/F2/F3
+concurrently,F4waitsF1verifiedcompleteand58.65GiBRAMavailable. Initialcombined
+bankallocationcheckedwithRAMreserve; CPU2/workers0/pinnedbuffers/nonblocking/
+1GiBtensorcap/>=2GiBGPUfree each. ActualdiscardedsourceGPUupdates/fullreload
+precedefreshfits;selectedfullsourcebitexactreload/export/calibrationmandatory.
+PreserveSAMF3 andactivefullWavLMevaluation/allguardedsources.
+
+TESTINGPOLICYrequiresclarification: baselinecurrentlyusesfullrecordings but
+CLAPacceptsupto10s; MoErequirescommonphysicalinterval. Askedownercentered4s
+bothmodels(withmatchingnewWavLMtestresults)versusaligned4swindowaggregation
+coveringfullrecordings. Noanswerimpliedbyelapsedtime. NoMoEtarget/external
+extraction/scoring/aggregationimplementationornewWavLMrescoring untilanswered.
+No otherarchitecture/seed, auto-retry/resume/overwrite, downloads orGitpush.
+
+
+## Frozen WavLM Base+ F1--F4 full-audio evaluation authorized (21 November 2026)
+
+Owner requests evaluatingall4completedfrozenBase+4sfits/seed1234, thenclarifies
+FULLaudiofortesting and asks toretainevaluationcaches. Thisoverridesprior4s
+native/targetholds foronlythese4fixedcheckpoints. Training/selectedsource-dev
+remain4s; preserveexistingcentered4ssourcecalibration/checkpoints,notfull-dev
+reseletion/recalibration. Disclosedurationdifference. No targetguidedchanges.
+New scripts/feature_cache/evaluate_wavlm_full.py usespinnedofficialBase+ only,
+FP32norm/pooledmeans andBF16encoder/headscores. Reproduceeachselectedfullcached
+sourcedevscorebitexact, verifycheckpoint/config/cache/calibration/hashes; source
+encoderfirst512dev/domainbatch16rawcacheparity plusfull129.75ssourcestress/repeat
+precedesANYtarget. Keepprocessor/no-wave-normalization/nativeunpaddedbatch1full
+recording. No cropping/skip/padding/precisionfallbackonlonginputs. Sourceprobe
+isbounded,notmaximumtargetlengthguarantee;stopandpreserveifnewfailure.
+
+Save13x768FP32targetfeaturesandcanonicalfullintervalmetadata/hashesatomically
+at outputs/frozen_features/wavlm_base_plus_full/targets/<domain>/<split>/,
+separatefrom4s/10sbanks;~44.7GBpayload. NoCLAPencoderexecution/featuresneeded.
+Results outputs/wavlm_wa_frozen_base_plus/4s/evaluations/<fold>/1234/;
+launchprogress/logs/sourceproofs/evidence siblinglaunch/. QueueF1->F2->F3->F4,
+16audioworkers/prefetch2/pinnedmemory/CPU2/headbatch96/14GiBallocatorcap after
+16GiBfree. KeepSAMF3/sourceguardsrunning. Sharedmetricsraw/separatez1/5/10,
+EER/AUROC/1000conditionalbootstrapseed2026. NinefocusedCPUchecksandactual
+sourceGPUparity/memorygate precedetargets. No training/othermodels/seeds/
+externalsets/retry/resume/overwrite/download/commit/push authorized.
+
+
+## Parallel frozen WavLM Base+ F2--F4 authorized (21 November 2026)
+
+Owner asks how manyfolds fit and explicitly requests paralleltraining as
+resourcespermit. Start F2/F3 alongsideF1 withidentical4s/frozenWAseed1234/
+batch96/accum1/domain-only/CE9:1/Adam.005/scheduler.95/max100/patience5.
+QueueF4 afterverifiedF1completion, notall4simultaneously: per-foldfeatureRAM
+F1=16.67GiB/F2=46.55/F3=35.98/F4=46.65, total145.85GiB plusruntime/SAM would
+leaveinsufficientreserve. F2/F3initialcombinedallocationcheckedwithreserve;
+F4 requiresF1verifiedexit and46.65+12GiBavailable beforecacheload. Source-only
+GPUheadroom2GiB/1GiBtensorcap applieseachfit; CPU2/0featureworkers/pinned
+buffers/nonblockingtransfers retained. Nobatch/seed/optimizer/scoringchanges.
+Eachfoldloadsitsown6canonicalsourcepartitions, freshinitialization/discarded
+preflight/finalselectedsourceproof. Outputs same4sfamily/<fold>/1234/, launch
+siblinglaunch/, tmuxwavlm-base-plus-f2/f3/f4. PreserveF1/SAMandallsourcebytes.
+No target/externalaccess, othermodel/MoEfit, automaticretry/resume/overwrite,
+downloads orGitpublication. F4stopsifF1fails/disappears; noconditionbypass.
+
+
+## Frozen WavLM Base+ F1 training authorized (21 November 2026)
+
+Owner requests starting the prepared frozen WavLM Base+ F1 seed1234 with
+completed shared4s features and efficient loading. This supersedes only the
+four-second final-head preparation hold for this one model/fold/seed. Train
+ASV2019/ASV5/CFAD sources; SpeechFake target stays unopened. Use existing
+scripts/feature_cache/train_heads_4s.py,1551trainable WA/classifier parameters,
+batch96/domain-onlyreplacement/CE9:1/Adam0.005/ExponentialLR.95/max100/patience5,
+BF16actualscores/FP32sensitive, fixedone4scrop/centerdev. Encoders neverexecute.
+VectorizedRAMfeatureloading uses0workers/noDataLoaderprefetch, pinnedreusable
+buffers/nonblockingCUDAtransfers/CPU2; do not add expensive audio workers.
+Read/validate sixcanonical sourcepartitions once; >=2GiBGPUfree/1GiBtensorcap,
+RAMreserve. Existingdiscardedsourceupdates/fullserializedreload beforefreshfit;
+selectedfullsourcebitexactreload/export/calibration/completion mandatory.
+Outputs outputs/wavlm_wa_frozen_base_plus/4s/f1/1234/, launch siblinglaunch/,
+tmux wavlm-base-plus-f1. Preserve SAMF3/sourceguards and allhistoricalresults.
+No othermodel/fold/seed, MoEfit, target/externalaccess, automaticretry/resume/
+overwrite, downloads or commit/push authorized.
+
+
 ## Four-second shared frozen features authorized (20 November 2026)
 
 Owner requests the same reusable WavLM Base+/CLAP feature interface at4seconds
