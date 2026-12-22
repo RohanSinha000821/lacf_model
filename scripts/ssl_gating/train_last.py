@@ -1,4 +1,4 @@
-"""Fresh last-block SSL F1; reuse approved partial training/scoring helpers."""
+"""Fresh last-block SSL F1; source-only training and native scoring helpers."""
 
 import gc
 import json
@@ -11,10 +11,10 @@ import torch
 
 from audio_deepfake_detection.metrics import calibrate_source_scores, write_score_csv
 from audio_deepfake_detection.protocol import FOLDS, checkpoint_digest, read_dataset, utterance_id
-from audio_deepfake_detection.sota.ssl_gating import FullAudioDataset, make_train_loader, make_eval_loader
+from audio_deepfake_detection.sota.ssl_gating_last import FullAudioDataset, make_train_loader, make_eval_loader
 from audio_deepfake_detection.sota.ssl_gating_last import LAST_MODEL_CONFIG, RUN_FAMILY, TRAINABLE_PARAMETERS, LastSSLFeatureGating
-from scripts.ssl_gating.train import LEARNING_RATE, WEIGHT_DECAY, MAX_EPOCHS, PATIENCE, set_seed, write_json
-from scripts.ssl_gating.train_partial import save_checkpoint, score_sources, source_metrics, train_epoch
+from scripts.ssl_gating.training import LEARNING_RATE, WEIGHT_DECAY, MAX_EPOCHS, PATIENCE, set_seed, write_json
+from scripts.ssl_gating.training import save_checkpoint, score_sources, source_metrics, train_epoch
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN = ROOT/'outputs'/RUN_FAMILY/'f1/1234'

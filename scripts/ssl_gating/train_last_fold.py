@@ -12,13 +12,13 @@ import torch
 
 from audio_deepfake_detection.metrics import calibrate_source_scores, write_score_csv
 from audio_deepfake_detection.protocol import FOLDS, checkpoint_digest, read_dataset, utterance_id
-from audio_deepfake_detection.sota.ssl_gating import FullAudioDataset, collate_audio, make_eval_loader, make_train_loader
+from audio_deepfake_detection.sota.ssl_gating_last import FullAudioDataset, collate_audio, make_eval_loader, make_train_loader
 from audio_deepfake_detection.sota.ssl_gating_last import (
     LAST_MODEL_CONFIG, RUN_FAMILY, TRAINABLE_PARAMETERS, LastSSLFeatureGating,
 )
-from audio_deepfake_detection.sota.ssl_gating_partial import detection_losses, partial_scores
-from scripts.ssl_gating.train import LEARNING_RATE, MAX_EPOCHS, PATIENCE, WEIGHT_DECAY, set_seed, write_json
-from scripts.ssl_gating.train_partial import save_checkpoint, score_sources, source_metrics, train_epoch
+from audio_deepfake_detection.sota.ssl_gating_last import detection_losses, spoof_scores
+from scripts.ssl_gating.training import LEARNING_RATE, MAX_EPOCHS, PATIENCE, WEIGHT_DECAY, set_seed, write_json
+from scripts.ssl_gating.training import save_checkpoint, score_sources, source_metrics, train_epoch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -84,13 +84,13 @@ def validate_source(launch, records):
     peak, reserved = torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved()
     del optimizer, parameters, iterator, loss, ce, cka, waves, labels; gc.collect(); torch.cuda.empty_cache()
     model.eval(); wave, _ = FullAudioDataset([ready['long_dev_record']])[0]
-    with torch.inference_mode(): expected = partial_scores(model, wave[None].cuda()).cpu()
+    with torch.inference_mode(): expected = spoof_scores(model, wave[None].cuda()).cpu()
     state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     frontend = model.feature_extractor.config.to_dict()
     model.cpu(); del model; gc.collect(); torch.cuda.empty_cache()
     fresh = LastSSLFeatureGating.from_frontend_config(frontend).cuda().eval()
     fresh.load_state_dict(state, strict=True)
-    with torch.inference_mode(): actual = partial_scores(fresh, wave[None].cuda()).cpu()
+    with torch.inference_mode(): actual = spoof_scores(fresh, wave[None].cuda()).cpu()
     if not torch.isfinite(actual).all() or not torch.equal(expected, actual):
         raise RuntimeError('Fresh full-source-recording source reload differs')
     check_guards(launch)

@@ -13,7 +13,7 @@ from torch.utils.data import Dataset
 from audio_deepfake_detection.sota.ssl_gating_resume import (
     EpochPlan, append_epoch, capture_rng, durable_save, restore_rng,
 )
-from audio_deepfake_detection.sota.ssl_gating import FullAudioDataset
+from audio_deepfake_detection.sota.ssl_gating_last import FullAudioDataset
 from scripts.ssl_gating import train_last_f3 as trainer
 
 

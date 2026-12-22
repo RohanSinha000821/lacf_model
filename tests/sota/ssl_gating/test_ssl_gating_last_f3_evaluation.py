@@ -11,7 +11,7 @@ import torch
 from audio_deepfake_detection.metrics import calibrate_source_scores, write_score_csv
 from audio_deepfake_detection.protocol import FOLDS, checkpoint_digest, dataset_root
 from scripts.ssl_gating import evaluate_last_f3 as evaluate
-from scripts.ssl_gating import evaluate_partial
+from scripts.ssl_gating import evaluation
 
 
 def config():
@@ -27,7 +27,7 @@ def config():
         'transformers': __import__('transformers').__version__, 'deterministic_algorithms': True, 'cublas_workspace': ':4096:8', 'allocator': 'max_split_size_mb:128'}
 
 
-@pytest.mark.parametrize('field,value', [('run_name', 'ssl_gating_20s_top4_bf16'), ('fold', 'f1'),
+@pytest.mark.parametrize('field,value', [('run_name', 'invalid_family'), ('fold', 'f1'),
     ('seed', 1235), ('trainable_parameters', 53029762), ('batch_size', 5), ('learning_rate', 1e-4),
     ('train_max_seconds', 10), ('precision', 'float32'), ('maximum_epochs', 30),
     ('torch', 'changed'), ('cuda', 'changed'), ('transformers', 'changed')])
@@ -70,7 +70,7 @@ def test_f3_corrupt_source_gate_precedes_gpu_model_and_target(tmp_path, monkeypa
     opened = []
     def reader(domain, split, root):
         opened.append((domain, split)); assert split == 'dev'; return records[domain]
-    monkeypatch.setattr(evaluate_partial, 'read_dataset', reader)
+    monkeypatch.setattr(evaluation, 'read_dataset', reader)
     monkeypatch.setattr(evaluate, 'RUN', run); monkeypatch.setattr(evaluate, 'LAUNCH', launch)
     monkeypatch.setattr(evaluate, 'ROOT', tmp_path); monkeypatch.setattr(evaluate, 'DATA', tmp_path)
     monkeypatch.setattr(evaluate, 'read_dataset', lambda *a: pytest.fail('Target opened after a failed source gate'))

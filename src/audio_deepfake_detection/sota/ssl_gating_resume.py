@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from torch.utils.data import ConcatDataset, DataLoader, Dataset, Sampler
 
-from audio_deepfake_detection.sota.ssl_gating import collate_audio
+from audio_deepfake_detection.sota.ssl_gating_last import collate_audio
 
 
 class SeededDraws(Dataset):

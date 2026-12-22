@@ -2,18 +2,17 @@
 import torch
 
 from audio_deepfake_detection.sota.ssl_gating_last import LastSSLFeatureGating, LAST_MODEL_CONFIG
-from audio_deepfake_detection.sota.ssl_gating_partial import PartialSSLFeatureGating, detection_losses, partial_scores
-from test_ssl_gating_partial import Frontend
+from audio_deepfake_detection.sota.ssl_gating_last import detection_losses, spoof_scores
+from ssl_frontend import Frontend
 
 
-def test_same_initial_weights_rng_and_scores_as_existing_partial():
-    torch.set_num_threads(2);torch.manual_seed(1234)
-    reference=PartialSSLFeatureGating(Frontend()).eval();state=torch.get_rng_state()
+def test_fresh_initialization_is_reproducible_and_config_selects_block23():
+    torch.manual_seed(1234);reference=LastSSLFeatureGating(Frontend()).eval();state=torch.get_rng_state()
     torch.manual_seed(1234);model=LastSSLFeatureGating(Frontend()).eval()
     assert torch.equal(state,torch.get_rng_state())
-    assert all(torch.equal(v,model.state_dict()[k]) for k,v in reference.state_dict().items())
+    assert all(torch.equal(v,model.state_dict()[k])for k,v in reference.state_dict().items())
     waves=torch.randn(2,800)
-    assert torch.equal(partial_scores(reference,waves),partial_scores(model,waves))
+    assert torch.equal(spoof_scores(reference,waves),spoof_scores(model,waves))
     assert LAST_MODEL_CONFIG['trainable_encoder_blocks']==[23]
 
 
@@ -38,10 +37,10 @@ def test_only_last_block_and_backend_gradients_frozen_weights_unchanged():
 
 def test_fresh_reload_retains_last_block_freeze_and_exact_scores(tmp_path):
     model=LastSSLFeatureGating(Frontend()).eval();waves=torch.randn(2,800)
-    expected=partial_scores(model,waves)
+    expected=spoof_scores(model,waves)
     torch.save(model.state_dict(),tmp_path/'state.pt')
     fresh=LastSSLFeatureGating(Frontend()).eval()
     fresh.load_state_dict(torch.load(tmp_path/'state.pt',weights_only=True),strict=True)
-    assert torch.equal(expected,partial_scores(fresh,waves))
+    assert torch.equal(expected,spoof_scores(fresh,waves))
     assert not fresh.feature_extractor.encoder.layers[22].weight.requires_grad
     assert fresh.feature_extractor.encoder.layers[23].weight.requires_grad

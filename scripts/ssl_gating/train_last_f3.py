@@ -13,17 +13,17 @@ import torch
 
 from audio_deepfake_detection.metrics import calibrate_source_scores, read_score_csv, write_score_csv
 from audio_deepfake_detection.protocol import FOLDS, checkpoint_digest, read_dataset, utterance_id
-from audio_deepfake_detection.sota.ssl_gating import FullAudioDataset, collate_audio, make_eval_loader
+from audio_deepfake_detection.sota.ssl_gating_last import FullAudioDataset, collate_audio, make_eval_loader
 from audio_deepfake_detection.sota.ssl_gating_last import (
     LAST_MODEL_CONFIG, RUN_FAMILY, TRAINABLE_PARAMETERS, LastSSLFeatureGating,
 )
-from audio_deepfake_detection.sota.ssl_gating_partial import detection_losses, partial_scores
+from audio_deepfake_detection.sota.ssl_gating_last import detection_losses, spoof_scores
 from audio_deepfake_detection.sota.ssl_gating_resume import (
     EpochPlan, append_epoch, capture_rng, durable_save, restore_rng,
 )
-from scripts.ssl_gating.train import LEARNING_RATE, MAX_EPOCHS, PATIENCE, WEIGHT_DECAY, set_seed, write_json
+from scripts.ssl_gating.training import LEARNING_RATE, MAX_EPOCHS, PATIENCE, WEIGHT_DECAY, set_seed, write_json
 from scripts.ssl_gating.train_last_fold import check_guards
-from scripts.ssl_gating.train_partial import score_sources, source_metrics
+from scripts.ssl_gating.training import score_sources, source_metrics
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,13 +100,13 @@ def validate_source(ready):
         raise RuntimeError('Actual source optimizer/RNG recovery differs')
     del waves, labels; optimizer.zero_grad(set_to_none=True); model.eval()
     wave, _ = FullAudioDataset([ready['long_dev_record']])[0]
-    expected_score = partial_scores(model, wave[None].cuda()).cpu()
+    expected_score = spoof_scores(model, wave[None].cuda()).cpu()
     state = {n: v.detach().cpu().clone() for n, v in model.state_dict().items()}
     frontend = model.feature_extractor.config.to_dict()
     peak, reserved = torch.cuda.max_memory_allocated(), torch.cuda.max_memory_reserved()
     model.cpu(); del model, optimizer, saved; gc.collect(); torch.cuda.empty_cache()
     fresh = LastSSLFeatureGating.from_frontend_config(frontend).cuda().eval(); fresh.load_state_dict(state, strict=True)
-    if not torch.equal(expected_score, partial_scores(fresh, wave[None].cuda()).cpu()):
+    if not torch.equal(expected_score, spoof_scores(fresh, wave[None].cuda()).cpu()):
         raise RuntimeError('Full native source score reload differs')
     result = {'passed': True, 'fold': 'f3', 'model_config': LAST_MODEL_CONFIG, 'trainable_parameters': TRAINABLE_PARAMETERS,
         'steps': steps, 'actual_source_update_recovery_bit_exact': True, 'full_source_score_reload_bit_exact': True,

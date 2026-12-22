@@ -70,3 +70,15 @@ id_ed25519*
 # Local supervisor report containing unpublished experiment results
 /docs/wavlm_f1_f3_report/
 /docs/wavlm_f1_f3_short_report/
+
+# Local research material and machine-specific working instructions
+/docs/
+/references/
+/AGENTS.md
+/scripts/ssl_gating/*.md
+
+# Local experiment execution notes
+/scripts/experiments/lacf_moe_ablations/ADDITIONAL.md
+/scripts/experiments/lacf_moe_ablations/FP32.md
+/scripts/experiments/lacf_moe_ablations/LOSSES.md
+/scripts/experiments/tf2_frozen_clap/README.md

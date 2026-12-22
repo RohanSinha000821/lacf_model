@@ -15,14 +15,14 @@ from audio_deepfake_detection.protocol import (
     FOLDS, canonical_score_labels, checkpoint_digest, read_dataset, save_score_manifest,
     verify_completed_run, verify_source_macro,
 )
-from audio_deepfake_detection.sota.ssl_gating import FullAudioDataset, make_eval_loader
+from audio_deepfake_detection.sota.ssl_gating_last import FullAudioDataset, make_eval_loader
 from audio_deepfake_detection.sota.ssl_gating_last import (
     LAST_MODEL_CONFIG, RUN_FAMILY, TRAINABLE_PARAMETERS, LastSSLFeatureGating,
 )
-from scripts.ssl_gating.evaluate_partial import (
+from scripts.ssl_gating.evaluation import (
     score_rows, verified_sources, verify_run_config as _strict_verify_run_config, verify_source_parity,
 )
-from scripts.ssl_gating.train import set_seed, write_json
+from scripts.ssl_gating.training import set_seed, write_json
 
 
 ROOT = Path(__file__).resolve().parents[2]
