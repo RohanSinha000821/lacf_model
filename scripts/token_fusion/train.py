@@ -343,8 +343,7 @@ def main():
             *[ROOT / "src/audio_deepfake_detection" / p for p in
               ("token_fusion/model.py", "lacf/probes.py", "lacf/model.py", "lacf/precision.py",
                "lacf/training.py", "lacf/data.py", "data.py", "protocol.py", "metrics.py")]]
-    ssl_config = ROOT / "outputs/ssl_gating_20s/f2/1234/config.json"
-    guards = json.loads(ssl_config.read_text())["source_sha256"] if ssl_config.exists() else {}
+    guards = {}  # No external training jobs are bound to a new token-fusion run.
     prototypes, prototype_evidence = fixed_prototypes()
     torch.save(prototypes, args.output / "prototypes.pt")
     provenance = {"code_sha256": {str(p.relative_to(ROOT)): checkpoint_digest(p) for p in code},

@@ -539,7 +539,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", handlers=[logging.StreamHandler(),logging.FileHandler(args.output/'run.log')])
     logger = logging.getLogger("tf2_adaptation")
-    guards = json.loads((ROOT/'outputs/ssl_gating_20s/f2/1234/config.json').read_text())["source_sha256"]
+    guards = {}  # No external training jobs are bound to a new adaptation run.
     paths = [Path(__file__).resolve(), ROOT/'src/audio_deepfake_detection/token_fusion/adaptation.py',
              ROOT/'src/audio_deepfake_detection/token_fusion/adaptation_data.py', ROOT/'src/audio_deepfake_detection/token_fusion/model.py',
              ROOT/'src/audio_deepfake_detection/lacf/pretrained.py', ROOT/'src/audio_deepfake_detection/lacf/diagnostic_cache.py',

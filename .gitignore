@@ -82,3 +82,6 @@ id_ed25519*
 /scripts/experiments/lacf_moe_ablations/FP32.md
 /scripts/experiments/lacf_moe_ablations/LOSSES.md
 /scripts/experiments/tf2_frozen_clap/README.md
+
+# Local experiment execution notes
+/scripts/experiments/a1_prototype_learning/README.md
